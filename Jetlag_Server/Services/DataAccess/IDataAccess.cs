@@ -43,6 +43,13 @@ namespace Smartin.Jetlag_Server.Services.DataAccess
         /// <returns></returns>
         Task<UserModel?> TryGetUser(Guid userID);
 
+        /// <summary>
+        /// Returns the user with the provided <paramref name="email"/>
+        /// </summary>
+        /// <param name="email"></param>
+        /// <returns></returns>
+        Task<UserModel?> TryGetUser(string email);
+
         #endregion
 
         #region Capture The Flag Templates

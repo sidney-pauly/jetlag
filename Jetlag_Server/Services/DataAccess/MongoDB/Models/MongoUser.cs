@@ -33,7 +33,7 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.Models
 
         public UserModel ToUserModel()
         {
-            return new() { UserID = UserID, DisplayName = UserName };
+            return new() { UserID = UserID, DisplayName = UserName, Email = Email, PasswordHash = PasswordHash };
         }
     }
 }

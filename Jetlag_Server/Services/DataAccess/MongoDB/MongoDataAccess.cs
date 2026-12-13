@@ -135,7 +135,7 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB
             DB = MongoClient.GetDatabase(Options.DataBaseName);
 
             GameCollection = new("Games", logger, CreateGameCollection, () => DB.GetCollection<MongoGame>("Games"));
-            UserCollection = new("Users", logger, () => DB.CreateCollectionAsync("Users"), () => DB.GetCollection<MongoUser>("Users"));
+            UserCollection = new("Users", logger, () => CreateUserCollection(), () => DB.GetCollection<MongoUser>("Users"));
             CaptureTheFlagTemplateCollection = new("CaptureTheFlagTemplates", logger, CreateCaptureTheFlagTemplateCollection, () => DB.GetCollection<MongoCaptureTheFlag_Template>("CaptureTheFlagTemplates"));
 
         }
@@ -171,6 +171,37 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB
                 }
             }
         }
+
+        private async Task CreateUserCollection()
+        {
+            await DB.CreateCollectionAsync("Users");
+            var collection = DB.GetCollection<MongoUser>("Users");
+            var indexes = await collection.Indexes.ListAsync();
+
+            bool createEmailIndex = true;
+
+            while (await indexes.MoveNextAsync())
+            {
+                foreach (var i in indexes.Current)
+                {
+                    if (i.Names.Any(n => n == "Email"))
+                        createEmailIndex = false;
+                }
+            }
+
+            if (createEmailIndex)
+            {
+                try
+                {
+                    await collection.Indexes.CreateOneAsync(new CreateIndexModel<MongoUser>(Builders<MongoUser>.IndexKeys.Ascending(g => g.Email), new() { Unique = true }));
+                }
+                catch (Exception e)
+                {
+                    Logger.LogError("Failed to create code index for User collection due to exception: {e}", e);
+                }
+            }
+        }
+
 
         public async Task CreateGame(GameModel game)
         {
@@ -215,7 +246,14 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB
         {
             var userCollection = await UserCollection.GetOrCreate();
             var result = await userCollection.FindAsync(Builders<MongoUser>.Filter.Eq(m => m.UserID, userID));
-            return (await result.FirstOrDefaultAsync()).ToUserModel();
+            return (await result.FirstOrDefaultAsync())?.ToUserModel();
+        }
+
+        public async Task<UserModel?> TryGetUser(string email)
+        {
+            var userCollection = await UserCollection.GetOrCreate();
+            var result = await userCollection.FindAsync(Builders<MongoUser>.Filter.Eq(m => m.Email, email));
+            return (await result.FirstOrDefaultAsync())?.ToUserModel();
         }
 
         #endregion

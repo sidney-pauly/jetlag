@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Smartin.Jetlag_Server.Middleware;
 using Smartin.Jetlag_Server.Models;
 using Smartin.Jetlag_Server.Services.DataAccess;
@@ -14,7 +15,7 @@ namespace Smartin.Jetlag_Server.Controllers
         public string RefreshToken { get; set; } = "";
     }
 
-    [Route("api/[controller]")]
+    [Route("api/user")]
     [ApiController]
     public class UserController : ControllerBase
     {
@@ -51,6 +52,28 @@ namespace Smartin.Jetlag_Server.Controllers
             await DA.CreateUser(daUser);
 
             return Ok(new LoginResult { Token = JWTService.CreateJWTToken(daUser) });
+        }
+
+        [HttpPost("login")]
+        [MiddlewareFilter(typeof(TryAuthMiddlewareBuilder))]
+        public async Task<Results<Ok<LoginResult>, UnauthorizedHttpResult>> Login([FromBody] LoginModel user)
+        {
+
+            var currentUser = Request.HttpContext.TryGetUser();
+
+            if (currentUser != null)
+            {
+                return TypedResults.Unauthorized();
+            }
+
+            var dbUser = await DA.TryGetUser(user.Email);
+
+            if (dbUser == null || user.PasswordHash != dbUser.PasswordHash)
+            {   
+                return TypedResults.Unauthorized();
+            }
+
+            return TypedResults.Ok(new LoginResult { Token = JWTService.CreateJWTToken(dbUser) });
         }
     }
 }
