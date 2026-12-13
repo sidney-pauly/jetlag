@@ -1,6 +1,9 @@
 ﻿using jetlag_server.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver;
 using Smartin.Jetlag_Server.Models;
 using Smartin.Jetlag_Server.Services.DataAccess.MongoDB.Models;
@@ -118,6 +121,9 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB
         {
             Logger = logger;
             Options = options.Value;
+
+            BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
+
 
             if (Options.ConnectionString == null && Options == null)
                 throw new ArgumentException("DataConnectionString or MongoClientSettings must be set");

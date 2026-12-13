@@ -17,17 +17,23 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.Models
         /// </summary>
         public string UserName { get; set; } = "";
 
+        public string Email { get; set; } = "";
+
+        public string PasswordHash { get; set; } = "";
+
         public MongoUser() { }
 
         public MongoUser(UserModel user)
         {
             UserID = user.UserID;
-            UserName = user.UserName;
+            UserName = user.DisplayName;
+            Email = user.Email;
+            PasswordHash = user.PasswordHash;
         }
 
         public UserModel ToUserModel()
         {
-            return new() { UserID = UserID, UserName = UserName };
+            return new() { UserID = UserID, DisplayName = UserName };
         }
     }
 }

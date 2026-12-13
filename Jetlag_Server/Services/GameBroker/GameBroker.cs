@@ -36,7 +36,7 @@ namespace Smartin.Jetlag_Server.Services.GameBroker
         public UserState(UserModel userModel)
         {
             Id = userModel.UserID;
-            Name = userModel.UserName;
+            Name = userModel.DisplayName;
         }
 
     }
