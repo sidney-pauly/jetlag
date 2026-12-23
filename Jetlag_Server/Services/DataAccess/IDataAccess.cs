@@ -54,7 +54,7 @@ namespace Smartin.Jetlag_Server.Services.DataAccess
 
         #region Capture The Flag Templates
 
-        Task CreateCaptureTheFlagTempalte(CaptureTheFlag_TemplateModel captureTheFlagTempalte);
+        Task  CreateCaptureTheFlagTemplate(CaptureTheFlag_TemplateModel captureTheFlagTempalte);
 
         Task DeleteCaptureTheFlagTemplate(Guid id);
 

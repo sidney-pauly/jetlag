@@ -5,7 +5,7 @@
     {
         public string Name { get; set; } = "";
 
-        public string Color { get; set; } = "";
+        public ColorModel Color { get; set; } = new();
 
     }
 
@@ -19,15 +19,19 @@
 
         public Guid Team { get; set; }
 
+        public ColorModel Color { get; set; }
+
     }
 
     public class CaptureTheFlagTemplate_TeamAreaModel
     {
         public string Name { get; set; } = "";
 
-        public double[][] LatLngs { get; set; } = new double[0][];
+        public double[][] LatLons { get; set; } = new double[0][];
 
         public Guid Team { get; set; }
+
+        public ColorModel Color { get; set; }
     }
 
     public class CaptureTheFlagTemplate_NeutralZoneModel
@@ -36,7 +40,7 @@
 
         public double Lat { get; set; }
 
-        public double Lng { get; set; }
+        public double Lon { get; set; }
 
         public double Radius { get; set; }
     }
@@ -52,6 +56,10 @@
         public string Name { get; set; } = "";
 
         public Guid OwningUser { get; set; }
+
+        public HashSet<Guid> Editors { get; set; } = new();
+
+        public HashSet<Guid> Viewers { get; set; } = new();
 
         public Dictionary<Guid, CaptureTheFlagTemplate_TeamModel> Teams { get; set; } = new();
 

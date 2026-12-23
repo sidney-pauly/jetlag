@@ -1,5 +1,6 @@
 ﻿using jetlag_server.Models;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Smartin.Jetlag_Server.Middleware;
 using Smartin.Jetlag_Server.Models;
@@ -7,7 +8,7 @@ using Smartin.Jetlag_Server.Services.DataAccess;
 
 namespace Smartin.Jetlag_Server.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/template")]
     [ApiController]
     [MiddlewareFilter(typeof(RequireAuthMiddlewareBuilder))]
     public class CaptureTheFlagTemplateController : ControllerBase
@@ -21,12 +22,18 @@ namespace Smartin.Jetlag_Server.Controllers
         }
 
         [HttpPost("create")]
-        public async Task CreateTemplate([FromBody] CaptureTheFlag_TemplateModel template)
+        public async Task<Results<Ok, BadRequest<string>>> CreateTemplate([FromBody] CaptureTheFlag_TemplateModel template)
         {
             var user = Request.HttpContext.TryGetUser()!;
             template.OwningUser = user.UserID;
+            
+            if(template.Id == Guid.Empty)
+                return TypedResults.BadRequest("Template id cannot be empty ");
 
-            await DA.CreateCaptureTheFlagTempalte(template);
+            await DA.CreateCaptureTheFlagTemplate(template);
+
+
+            return TypedResults.Ok();
         }
 
         [HttpGet("get/{id}")]

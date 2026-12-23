@@ -2,20 +2,20 @@
 using Smartin.Jetlag_Server.Models;
 using Smartin.Jetlag_Server.Services.DataAccess.MongoDB.Serializer;
 
-namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
+namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB
 {
     public class MongoCaptureTheFlagTemplate_Team
     {
         public string Name { get; set; } = "";
 
-        public string Color { get; set; } = "";
+        public MongoColorModel Color { get; set; } = new();
 
         public MongoCaptureTheFlagTemplate_Team() { }
 
         public MongoCaptureTheFlagTemplate_Team(CaptureTheFlagTemplate_TeamModel model)
         {
             Name = model.Name;
-            Color = model.Color;
+            Color = new(model.Color);
         }
 
         public CaptureTheFlagTemplate_TeamModel ToModel()
@@ -23,7 +23,7 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
             return new()
             {
                 Name = Name,
-                Color = Color
+                Color = Color.ToModel(),
             };
         }
 
@@ -39,6 +39,8 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
 
         public Guid Team { get; set; }
 
+        public MongoColorModel Color { get; set; }
+
         public MongoCaptureTheFlagTemplate_Flag() { }
 
         public MongoCaptureTheFlagTemplate_Flag(CaptureTheFlagTemplate_FlagModel model)
@@ -47,6 +49,7 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
             Lat = model.Lat;
             Lng = model.Lng;
             Team = model.Team;
+            Color = new(model.Color);
         }
 
         public CaptureTheFlagTemplate_FlagModel ToModel()
@@ -56,7 +59,8 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
                 Name = Name,
                 Lat = Lat,
                 Lng = Lng,
-                Team = Team
+                Team = Team,
+                Color = Color.ToModel(),
             };
         }
 
@@ -66,17 +70,20 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
     {
         public string Name { get; set; } = "";
 
-        public double[][] LatLngs { get; set; } = new double[0][];
+        public double[][] LatLons { get; set; } = new double[0][];
 
         public Guid Team { get; set; }
+
+        public MongoColorModel Color {get; set;}
 
         public MongoCaptureTheFlagTemplate_TeamArea() { }
 
         public MongoCaptureTheFlagTemplate_TeamArea(CaptureTheFlagTemplate_TeamAreaModel model)
         {
-            Name= model.Name;
-            LatLngs = model.LatLngs;
+            Name = model.Name;
+            LatLons = model.LatLons;
             Team = model.Team;
+            Color = new(model.Color);
         }
 
         public CaptureTheFlagTemplate_TeamAreaModel ToModel()
@@ -84,8 +91,9 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
             return new()
             {
                 Name = Name,
-                LatLngs = LatLngs,
-                Team = Team
+                LatLons = LatLons,
+                Team = Team,
+                Color = Color.ToModel(),
             };
         }
     }
@@ -96,7 +104,7 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
 
         public double Lat { get; set; }
 
-        public double Lng { get; set; }
+        public double Lon { get; set; }
 
         public double Radius { get; set; }
 
@@ -106,7 +114,7 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
         {
             Name = model.Name;
             Lat = model.Lat;
-            Lng = model.Lng;
+            Lon = model.Lon;
             Radius = model.Radius;
         }
 
@@ -116,7 +124,7 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s
             {
                 Name = Name,
                 Lat = Lat,
-                Lng = Lng,
+                Lon = Lon,
                 Radius = Radius
             };
         }

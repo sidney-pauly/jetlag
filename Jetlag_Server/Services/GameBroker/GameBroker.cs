@@ -1,6 +1,5 @@
 ﻿using Smartin.Jetlag_Server.Models;
 using Smartin.Jetlag_Server.Services.DataAccess;
-using Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s;
 using Smartin.Jetlag_Server.Services.GameBroker.Exceptions;
 
 namespace Smartin.Jetlag_Server.Services.GameBroker

@@ -62,7 +62,7 @@ namespace Jetlag_Server__
         public static void AddJetlagServices(IServiceCollection services)
         {
             services.AddTransient<TryAuthMiddleware>();
-            // services.AddTransient<RequireAuthMiddleware>();
+            services.AddTransient<RequireAuthMiddleware>();
             services.AddSingleton<IDataAccess, MongoDataAccess>();
         }
     }

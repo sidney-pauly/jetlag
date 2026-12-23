@@ -7,7 +7,6 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver;
 using Smartin.Jetlag_Server.Models;
 using Smartin.Jetlag_Server.Services.DataAccess.MongoDB.Models;
-using Smartin.Jetlag_Server.Services.DataAccess.MongoDB.s;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -172,37 +171,6 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB
             }
         }
 
-        private async Task CreateUserCollection()
-        {
-            await DB.CreateCollectionAsync("Users");
-            var collection = DB.GetCollection<MongoUser>("Users");
-            var indexes = await collection.Indexes.ListAsync();
-
-            bool createEmailIndex = true;
-
-            while (await indexes.MoveNextAsync())
-            {
-                foreach (var i in indexes.Current)
-                {
-                    if (i.Names.Any(n => n == "Email"))
-                        createEmailIndex = false;
-                }
-            }
-
-            if (createEmailIndex)
-            {
-                try
-                {
-                    await collection.Indexes.CreateOneAsync(new CreateIndexModel<MongoUser>(Builders<MongoUser>.IndexKeys.Ascending(g => g.Email), new() { Unique = true }));
-                }
-                catch (Exception e)
-                {
-                    Logger.LogError("Failed to create code index for User collection due to exception: {e}", e);
-                }
-            }
-        }
-
-
         public async Task CreateGame(GameModel game)
         {
             var gameCollection = await GameCollection.GetOrCreate();
@@ -235,6 +203,37 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB
         #endregion
 
         #region User
+
+        private async Task CreateUserCollection()
+        {
+            await DB.CreateCollectionAsync("Users");
+            var collection = DB.GetCollection<MongoUser>("Users");
+            var indexes = await collection.Indexes.ListAsync();
+
+            bool createEmailIndex = true;
+
+            while (await indexes.MoveNextAsync())
+            {
+                foreach (var i in indexes.Current)
+                {
+                    if (i.Names.Any(n => n == "Email"))
+                        createEmailIndex = false;
+                }
+            }
+
+            if (createEmailIndex)
+            {
+                try
+                {
+                    await collection.Indexes.CreateOneAsync(new CreateIndexModel<MongoUser>(Builders<MongoUser>.IndexKeys.Ascending(g => g.Email), new() { Unique = true }));
+                }
+                catch (Exception e)
+                {
+                    Logger.LogError("Failed to create code index for User collection due to exception: {e}", e);
+                }
+            }
+        }
+
 
         public async Task CreateUser(UserModel user)
         {
@@ -290,7 +289,7 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB
             }
         }
 
-        public async Task CreateCaptureTheFlagTempalte(CaptureTheFlag_TemplateModel captureTheFlagTempalte)
+        public async Task CreateCaptureTheFlagTemplate(CaptureTheFlag_TemplateModel captureTheFlagTempalte)
         {
             var collection = await CaptureTheFlagTemplateCollection.GetOrCreate();
             await collection.InsertOneAsync(new(captureTheFlagTempalte));
@@ -308,7 +307,6 @@ namespace Smartin.Jetlag_Server.Services.DataAccess.MongoDB
             var res = await collection.FindAsync(Builders<MongoCaptureTheFlag_Template>.Filter.Eq(t => t.Id, id));
             return (await res.FirstOrDefaultAsync())?.ToModel();
         }
-
 
         public async IAsyncEnumerable<CaptureTheFlag_TemplateModel> ListCaptureTheFlagTemplatesForUser(Guid user)
         {
